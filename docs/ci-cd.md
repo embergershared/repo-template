@@ -4,7 +4,7 @@ All workflows run on GitHub-hosted `ubuntu-latest` runners: the repository is pu
 self-hosted runner would run code from fork PRs. Actions are pinned by commit SHA (version in a
 comment) and bumped by Dependabot after a 7-day cooldown.
 
-Each workflow's name starts with the project's name (`<project>: ...`, from `__PROJECT_NAME__`), so the
+Each workflow's name starts with the project's name (`<project>: ...`), so the
 Actions list says which project and what it does; a new workflow follows the same pattern. The required checks
 are job names (`CI result`, `PR rules`), not workflow names, so renaming a workflow leaves the ruleset as it is.
 
