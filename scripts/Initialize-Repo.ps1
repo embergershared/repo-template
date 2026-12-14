@@ -91,36 +91,32 @@ function Enable-ActionsForRepo([string] $Repo) {
     return $true
 }
 
-# Returns the template README laid out as a project's: the banner removed, the description
-# (the paragraph under the title) moved to the start of Overview, and the personal-project
-# note moved to the bottom. Throws, naming what is missing, when the README lacks one of them.
-function Format-ProjectReadme([string] $Text, [string] $Description) {
+# Returns the template README laid out as a project's. The template README already has the
+# project's layout (title, Overview opening with __DESCRIPTION__, Quick start, ..., License, then the
+# personal-project note), so only the template banner is removed; __DESCRIPTION__ is filled in with
+# the other placeholders. Throws, naming what is missing, when the README lacks one of them.
+function Format-ProjectReadme([string] $Text) {
     $nl = if ($Text.Contains("`r`n")) { "`r`n" } else { "`n" }
     $options = [Text.RegularExpressions.RegexOptions]'Multiline, Singleline'
     $parts = [ordered]@{
-        banner      = '<!-- template:start -->.*?<!-- template:end -->\r?\n(\r?\n)?'
-        description = '^__DESCRIPTION__\r?\n(\r?\n)?'
-        note        = '^> \[!NOTE\]\r?\n(>[^\r\n]*\r?\n)*(\r?\n)?'
-        overview    = '^## Overview\r?\n\r?\n<!--.*?-->\r?\n'
+        banner   = '<!-- template:start -->.*?<!-- template:end -->\r?\n(\r?\n)?'
+        overview = '^## Overview\r?\n\r?\n<!--.*?-->\r?\n\r?\n__DESCRIPTION__\r?\n'
+        note     = '^> \[!NOTE\]'
+        noteLast = '^> \[!NOTE\]\r?\n(>[^\r\n]*\r?\n)*\s*\z'
     }
     $labels = @{
-        banner      = 'template banner (<!-- template:start --> ... <!-- template:end -->)'
-        description = '__DESCRIPTION__ line under the title'
-        note        = 'personal-project note (> [!NOTE])'
-        overview    = "'## Overview' heading followed by its <!-- comment -->"
+        banner   = 'template banner (<!-- template:start --> ... <!-- template:end -->)'
+        overview = "'## Overview' heading followed by its <!-- comment --> and the __DESCRIPTION__ line"
+        note     = 'personal-project note (> [!NOTE])'
+        noteLast = 'personal-project note at the very end'
     }
     $missing = @($parts.Keys | Where-Object { [regex]::Matches($Text, $parts[$_], $options).Count -ne 1 })
     if ($missing) {
         throw ("README.md must have exactly one " + (($missing | ForEach-Object { $labels[$_] }) -join '; one ') +
             ' (see docs/template.md, README.md). Nothing was changed.')
     }
-    $note = [regex]::Match($Text, $parts.note, $options).Value.TrimEnd()
-    foreach ($part in 'banner', 'description', 'note') {
-        $Text = [regex]::new($parts[$part], $options).Replace($Text, '', 1)
-    }
-    $Text = [regex]::new($parts.overview, $options).Replace($Text,
-        [Text.RegularExpressions.MatchEvaluator] { param($m) "$($m.Value)$nl$Description$nl" }, 1)
-    return "$($Text.TrimEnd())$nl$nl$note$nl"
+    $Text = [regex]::new($parts.banner, $options).Replace($Text, '', 1)
+    return "$($Text.TrimEnd())$nl"
 }
 
 Push-Location $Root
@@ -138,7 +134,7 @@ try {
     $removed = @('dotnet', 'python') | Where-Object { $_ -notin $Stacks }
 
     # The README is laid out in step 1: check it can be, before any file changes.
-    Format-ProjectReadme ([IO.File]::ReadAllText((Join-Path $Root 'README.md'))) $Description | Out-Null
+    Format-ProjectReadme ([IO.File]::ReadAllText((Join-Path $Root 'README.md'))) | Out-Null
 
     Write-Host "Repository : $repo ($defaultBranch)"
     Write-Host "Description: $Description"
@@ -156,7 +152,7 @@ try {
         $text = [IO.File]::ReadAllText((Join-Path $Root $file))
         if ($text.IndexOf([char]0) -ge 0) { continue }   # binary
         $new = $text
-        if ($file -eq 'README.md') { $new = Format-ProjectReadme $new $Description }
+        if ($file -eq 'README.md') { $new = Format-ProjectReadme $new }
         foreach ($key in $values.Keys) { $new = $new.Replace($key, $values[$key]) }
         if ($file -eq '.github/dependabot.yml') {
             # The template checks daily to stay current; a project checks weekly, on Monday.

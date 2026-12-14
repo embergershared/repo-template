@@ -16,8 +16,9 @@ re-create them. Most of these projects are public: the template assumes it.
    `-Stacks dotnet` or `-Stacks python` removes the other stack's files. `-WhatIf` shows what
    would change; `-SkipGitHub` only edits the files.
    The script replaces the placeholders `__PROJECT_NAME__`, `__REPO__`, `__DESCRIPTION__` and
-   `__YEAR__` (this file keeps them), lays the README out as the project's (the description
-   opens **Overview**, before **Quick start**; the personal-project note moves to the bottom), sets the repository (description, issues on, wiki off,
+   `__YEAR__` (this file keeps them), removes the template box from the README (which already has
+   the project's layout: the description opens **Overview**, before **Quick start**; the personal-project
+   note at the bottom), sets the repository (description, issues on, wiki off,
    branches deleted on merge, label `phase`, GitHub Actions) and, when it is public, its
    security features and the `main` ruleset (see [ci-cd.md](ci-cd.md#repository-settings)). Where the
    organization runs Actions in selected repositories only, it adds the repository to that list,
@@ -52,7 +53,7 @@ squash-merged) is kept and named: check it, then `git branch -D <name>`.
 | `.github/workflows/pr-rules.yml` | Branch name (no owner prefix from a fork), base branch, linked issue, no AI attribution, commit style warnings. |
 | `.github/dependabot.yml` | GitHub Actions updates with a 7-day cooldown, weekly (daily in the template); NuGet and Docker ready to uncomment. |
 | `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` | PR body (What, Database, Tests) and issue forms (feature, bug, phase). |
-| `README.md` | Project page, kept short: **Overview** (what the project does and for whom, the description first), **Quick start** (the few commands from a clone to a first run), a table of contents of the pages, the license, then the "personal project, not an official Microsoft product" note. Nothing else goes there. In the template, the description sits under the title and the note above Overview; `Initialize-Repo.ps1` moves them, and stops before changing anything if the README lacks the description, the note or the Overview section. |
+| `README.md` | Project page, kept short: **Overview** (what the project does and for whom, the description first), **Quick start** (the few commands from a clone to a first run), a table of contents of the pages, the license, then the "personal project, not an official Microsoft product" note. Nothing else goes there. The template's own README has the same layout, with the "This is repo-template" box inside Overview, after the description; `Initialize-Repo.ps1` removes the box, and stops before changing anything if the README lacks the box, the Overview section opening with `__DESCRIPTION__`, or the note at the very end. |
 | `docs/getting-started.md` | Build, run and test the project locally (to fill in). |
 | `docs/SECURITY.md`, `docs/SUPPORT.md`, `docs/CONTRIBUTING.md`, `docs/CODE_OF_CONDUCT.md` | Private vulnerability reporting, as-is support, how to contribute, Contributor Covenant. GitHub finds them in `docs/` as it does at the root. |
 | `.editorconfig`, `.gitattributes`, `.gitignore`, `.dockerignore` | Editor rules, line endings (LF for Linux files), ignored secrets/databases/build output. |

@@ -1,5 +1,10 @@
 # __PROJECT_NAME__
 
+## Overview
+
+<!-- Keep this section: a few lines on what the project does and for whom, the description
+     first. The details go in docs/. -->
+
 __DESCRIPTION__
 
 <!-- template:start -->
@@ -10,21 +15,10 @@ __DESCRIPTION__
 > ```powershell
 > ./scripts/Initialize-Repo.ps1 -Description '<one line about the project>' -Stacks dotnet,python
 > ```
-> It fills in the placeholders, moves the description into **Overview** and the note below to
-> the bottom, removes the stack you don't use, sets the repository and its security features
-> up, and opens the first issue and PR. See [docs/template.md](docs/template.md) for
-> everything the template contains.
+> It fills in the placeholders, removes this box and the stack you don't use, sets the
+> repository and its security features up, and opens the first issue and PR. See
+> [docs/template.md](docs/template.md) for everything the template contains.
 <!-- template:end -->
-
-> [!NOTE]
-> This is a personal project, shared as is to help others. It is not an official Microsoft
-> product and is not supported by Microsoft. Review and test it before using any part of it
-> in your environment. See [docs/SUPPORT.md](docs/SUPPORT.md).
-
-## Overview
-
-<!-- Keep this section: a few lines on what the project does and for whom. Initialize-Repo.ps1
-     puts the project's description first. The details go in docs/. -->
 
 ## Quick start
 
@@ -63,3 +57,8 @@ Every change starts with an issue, gets its own `<type>/<issue>-<slug>` branch, 
 ## License
 
 [MIT](LICENSE)
+
+> [!NOTE]
+> This is a personal project, shared as is to help others. It is not an official Microsoft
+> product and is not supported by Microsoft. Review and test it before using any part of it
+> in your environment. See [docs/SUPPORT.md](docs/SUPPORT.md).
