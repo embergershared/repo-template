@@ -63,6 +63,16 @@ function Invoke-Native([string] $Command, [string[]] $Arguments) {
     return $output
 }
 
+# Returns the issue or PR link (Kind 'issues' or 'pull') in the output of `gh issue create` or
+# `gh pr create`. It is not always the last line: newer gh versions print hint lines after it.
+# Throws, showing gh's output, when no line is such a link.
+function Get-GitHubLink([string[]] $Output, [string] $Kind) {
+    $link = @($Output | ForEach-Object { "$_".Trim() } |
+            Where-Object { $_ -match "^https://github\.com/[^/\s]+/[^/\s]+/$Kind/\d+$" }) | Select-Object -Last 1
+    if (-not $link) { throw "No $Kind link (https://github.com/<owner>/<repo>/$Kind/<n>) in gh's output:`n$($Output -join "`n")" }
+    return $link
+}
+
 # Returns whether GitHub Actions can run in the repository, turning it on when it can: an
 # organization that runs Actions in selected repositories only gets this one added to its list.
 function Enable-ActionsForRepo([string] $Repo) {
@@ -259,7 +269,7 @@ Expected:
 - The template-only parts are gone (README banner, daily Dependabot schedule, ``scripts/Initialize-Repo.ps1``); Dependabot checks weekly.
 - The README opens with Overview (the description first) and Quick start; the personal-project note is at its bottom.
 "@
-    $issueUrl = (Invoke-Native gh @('issue', 'create', '--repo', $repo, '--title', $title, '--body', $issueBody)) | Select-Object -Last 1
+    $issueUrl = Get-GitHubLink (Invoke-Native gh @('issue', 'create', '--repo', $repo, '--title', $title, '--body', $issueBody)) 'issues'
     $number = $issueUrl.Split('/')[-1]
     $newBranch = "${prefix}chore/$number-initialize-from-template"
     Invoke-Native git @('switch', '-q', '-c', $newBranch) | Out-Null
@@ -310,11 +320,12 @@ The repository was created from [$Template](https://github.com/$Template).
 - No placeholder left outside ``docs/template.md`` (checked by the script).
 - $(if ($actionsOn) { 'CI runs on this PR.' } else { 'CI does not run: GitHub Actions is off in this repository.' })
 "@
-    $prUrl = (Invoke-Native gh @('pr', 'create', '--repo', $repo, '--base', $defaultBranch, '--head', $newBranch,
-            '--title', 'Initialize the repository from repo-template', '--body', $prBody)) | Select-Object -Last 1
+    $prOutput = Invoke-Native gh @('pr', 'create', '--repo', $repo, '--base', $defaultBranch, '--head', $newBranch,
+        '--title', 'Initialize the repository from repo-template', '--body', $prBody)
     # Back on the default branch: GitHub deletes the PR's branch on merge, and a `git pull` on a
     # branch whose remote is gone fails. Once the PR merges, Sync-Main.ps1 updates it.
     Invoke-Native git @('switch', '-q', $defaultBranch) | Out-Null
+    $prUrl = Get-GitHubLink $prOutput 'pull'
     Write-Host "Back on $defaultBranch ($newBranch stays local until the PR merges; then run ./scripts/Sync-Main.ps1)."
     Write-Host "`nIssue: $issueUrl`nPR   : $prUrl"
     Write-Host 'Next: check the PR, merge it, and see docs/template.md ("After the first PR").'
